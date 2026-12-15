@@ -24,50 +24,51 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
   return (
     <DeskShell o={o} schema={schema} active="Today">
       <FeedBanner feeds={o.feeds} />
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Running and inside the rules?" className="lg:col-span-2" action={<Status word={o.mode} />}>
-          {(() => {
-            const v = deskVerdict(o);
-            return (
-              <p className={`mb-4 border-l-4 pl-3 text-[20px] font-semibold leading-snug ${v.tone === "ok" ? "border-positive" : v.tone === "warn" ? "border-warning" : "border-negative"}`}>
-                {v.text}
-              </p>
-            );
-          })()}
-          <dl className="mb-4 grid grid-cols-2 gap-x-6 gap-y-3 text-[14px] sm:grid-cols-4">
-            <div>
-              <dt className="text-ink-muted">Portfolio</dt>
-              <dd className="text-[20px] font-semibold"><Money v={o.equity} /></dd>
-              <dd className="text-[12px] text-ink-muted">started at <Money v={o.equityStart} digits={0} /></dd>
+      {(() => {
+        const v = deskVerdict(o);
+        const dot = v.tone === "ok" ? "bg-positive" : v.tone === "warn" ? "bg-warning" : "bg-negative";
+        return (
+          <section className="mb-6 rounded-xl border border-line bg-surface p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[15px] font-semibold">Running and inside the rules?</h2>
             </div>
-            <div>
-              <dt className="text-ink-muted">Return</dt>
-              <dd className="text-[20px] font-semibold"><Pct v={o.returnPct} /></dd>
-              <dd className="text-[12px] text-ink-muted">pause at −{o.rules.pause_line_pct}%, halt at −{o.rules.halt_line_pct}%</dd>
-            </div>
-            <div>
-              <dt className="text-ink-muted">SPY, same days</dt>
-              <dd className="text-[20px] font-semibold"><Pct v={o.spyReturnPct} /></dd>
-              <dd className="text-[12px] text-ink-muted">the baseline to beat</dd>
-            </div>
-            <div>
-              <dt className="text-ink-muted">Completed trades</dt>
-              <dd className="text-[20px] font-semibold tnum">{o.completed}</dd>
-              <dd className="text-[12px] text-ink-muted">of 20 needed by {o.windowEnd}</dd>
-            </div>
-          </dl>
-          <h3 className="mb-1 text-[14px] font-semibold">Is the portfolio beating SPY bought with the same money?</h3>
+            <p className="mt-2 flex gap-2.5 text-[15px] leading-relaxed">
+              <span className={`mt-[9px] h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden />
+              <span>{v.text}</span>
+            </p>
+          </section>
+        );
+      })()}
+
+      <dl className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-surface md:grid-cols-4">
+        {[
+          ["Portfolio", <Money key="a" v={o.equity} />, <>started at <Money v={o.equityStart} digits={0} /></>],
+          ["Return", <Pct key="b" v={o.returnPct} />, <>pause at −{o.rules.pause_line_pct}%, halt at −{o.rules.halt_line_pct}%</>],
+          ["SPY, same days", <Pct key="c" v={o.spyReturnPct} />, "the baseline to beat"],
+          ["Completed trades", <span key="d" className="tnum">{o.completed}</span>, <>of 20 needed by {o.windowEnd}</>],
+        ].map(([label, value, sub], i) => (
+          <div key={i} className={`p-5 ${i % 2 ? "border-l" : ""} ${i > 1 ? "border-t md:border-t-0" : ""} ${i === 2 ? "md:border-l" : ""} border-line`}>
+            <dt className="text-[13px] text-ink-muted">{label}</dt>
+            <dd className="mt-2 text-[24px] font-semibold leading-none tracking-[-0.02em]">{value}</dd>
+            <dd className="mt-2 text-[12px] text-ink-muted">{sub}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card title="Is the portfolio beating SPY bought with the same money?" className="lg:col-span-2">
           <ValueChart data={o.series.map((p) => ({ date: p.date, value: p.equity, spy: p.spy }))} start={o.equityStart} />
         </Card>
-        <Card title="Limits">
-          <div className="space-y-4">
+        <Card title="Limits" description="Hard limits, checked by code on every order.">
+          <div className="space-y-5">
             <Meter label="Cash (floor 10%)" value={o.cashPct} max={100} unit="%" warnAt={12} invert marks={[{ at: o.rules.cash_floor_pct, label: `${o.rules.cash_floor_pct}% floor` }]} />
             <Meter label="Largest position (cap 10%)" value={o.largestPct} max={12} unit="%" warnAt={o.rules.max_position_pct * 0.9} marks={[{ at: o.rules.entry_position_pct, label: `${o.rules.entry_position_pct}% entry` }, { at: o.rules.max_position_pct, label: `${o.rules.max_position_pct}% cap` }]} />
-            <p className="text-[13px] text-ink-muted">
-              Model cost today <b className="text-ink tnum">${o.costTodayUsd.toFixed(4)}</b> of $5.00 cap · {o.callsToday} calls
-            </p>
+            <div className="flex items-baseline justify-between border-t border-line pt-4 text-[13px]">
+              <span className="text-ink-muted">Model cost today</span>
+              <span className="tnum"><b>${o.costTodayUsd.toFixed(4)}</b> <span className="text-ink-muted">of $5.00 · {o.callsToday} calls</span></span>
+            </div>
           </div>
-          <div className="mt-4 border-t border-line pt-4">
+          <div className="mt-5 border-t border-line pt-5">
             {schema === "public" ? (
               <AdminActions mode={o.mode} openPositions={o.positions.length} openOrders={all.filter((t) => t.state === "SUBMITTED").length} ruleVersion={o.ruleVersion} />
             ) : (
@@ -77,13 +78,14 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
-        <Card title="Exceptions first" className="lg:col-span-1">
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <Card title="Exceptions first" description="Refusals, losses and skipped strong signals.">
           {exceptions.length ? (
-            <ul className="space-y-2 text-[14px]">
+            <ul className="-my-2 divide-y divide-line text-[14px]">
               {exceptions.map((e) => (
-                <li key={e.k} className="border-l-2 border-warning pl-2">
-                  <Link href={`${e.href}${q}`} className="underline">{e.text}</Link>
+                <li key={e.k} className="flex gap-2.5 py-2.5">
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-warning" aria-hidden />
+                  <Link href={`${e.href}${q}`} className="link">{e.text}</Link>
                 </li>
               ))}
             </ul>
@@ -91,7 +93,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
             <Empty>No rule hits, losses or high-score rejections.</Empty>
           )}
         </Card>
-        <Card title="Today's orders" className="lg:col-span-2">
+        <Card title="Today's orders" className="lg:col-span-2" flush={today.length > 0}>
           {today.length ? (
             <div className="overflow-x-auto">
               <table className="w-full">
@@ -100,13 +102,13 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
                 </thead>
                 <tbody>
                   {today.map((t) => (
-                    <tr key={t.id}>
-                      <Td><Link href={`/desk/trades/${t.id}${q}`} className="underline"><Mono>{t.id}</Mono></Link></Td>
+                    <tr key={t.id} className="hover:bg-subtle/50">
+                      <Td><Link href={`/desk/trades/${t.id}${q}`} className="link"><Mono>{t.id}</Mono></Link></Td>
                       <Td><Mono>{t.symbol}</Mono></Td>
                       <Td>{t.state.replace("_", " ")}{t.reject_rule ? ` (${t.reject_rule})` : ""}</Td>
                       <Td right>{t.size_pct?.toFixed(1)}%</Td>
                       <Td right>{t.return_pct === null ? "open" : <><Pct v={t.return_pct} words={false} /> vs <Pct v={t.spy_return_pct} words={false} /></>}</Td>
-                      <Td className="max-w-[340px]">{t.headline}</Td>
+                      <Td className="max-w-[340px] text-ink-muted">{t.headline}</Td>
                     </tr>
                   ))}
                 </tbody>
@@ -119,7 +121,7 @@ export default async function Today({ searchParams }: { searchParams: Promise<{ 
           )}
         </Card>
       </div>
-      <p className="mt-4 text-[12px] text-ink-muted">Updated <When at={new Date()} /> · window {o.windowStart} to {o.windowEnd}</p>
+      <p className="mt-6 text-[12px] text-ink-muted">Updated <When at={new Date()} /> · window {o.windowStart} to {o.windowEnd}</p>
     </DeskShell>
   );
 }

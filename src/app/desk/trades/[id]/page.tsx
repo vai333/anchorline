@@ -27,13 +27,13 @@ export default async function Evidence({ params, searchParams }: { params: Promi
   ].filter((x) => x.at);
   return (
     <DeskShell o={o} schema={schema} active="Trades">
-      <p className="mb-3 text-[14px]"><Link href={`/desk/trades${q}`} className="underline">← All trades</Link></p>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <p className="mb-5 text-[14px]"><Link href={`/desk/trades${q}`} className="link">← All trades</Link></p>
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card title={<><Mono>{t.id}</Mono> · <Mono>{t.symbol}</Mono> · {t.state.replace("_", " ")}</>} className="lg:col-span-2">
           <h3 className="text-[20px] font-semibold leading-snug">{t.headline}</h3>
-          <blockquote className="mt-3 border-l-4 border-accent bg-bg p-3 text-[15px] italic">“{ev.evidence_quote ?? "no quote stored"}”</blockquote>
+          <blockquote className="mt-3 rounded-r-lg border-l-4 border-accent bg-subtle p-4 text-[15px] italic">“{ev.evidence_quote ?? "no quote stored"}”</blockquote>
           <p className="mt-3 text-[14px]">
-            <a href={t.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Open the news item ↗</a>
+            <a href={t.url} target="_blank" rel="noopener noreferrer" className="link">Open the news item ↗</a>
             <span className="ml-3 text-ink-muted">published <When at={t.published_at} /></span>
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-[14px] sm:grid-cols-3">
@@ -48,7 +48,7 @@ export default async function Evidence({ params, searchParams }: { params: Promi
             <div><dt className="text-ink-muted">Facts</dt><dd>{(ev.facts ?? []).map((f: any) => `${f.name}: ${f.value}`).join("; ") || "none"}</dd></div>
           </dl>
         </Card>
-        <Card title="Score breakdown (R12)">
+        <Card title="Score breakdown (R12)" flush>
           <table className="w-full">
             <tbody>
               {[
@@ -62,11 +62,11 @@ export default async function Evidence({ params, searchParams }: { params: Promi
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-[12px] text-ink-muted">score = min(1, strength × freshness × (1 − priced-in) × trust/0.55); trade only at 0.60 or more.</p>
+          <p className="px-5 py-4 text-[12px] text-ink-muted">score = min(1, strength × freshness × (1 − priced-in) × trust/0.55); trade only at 0.60 or more.</p>
         </Card>
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card title="Every rule check, in gate order">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card title="Every rule check, in gate order" flush>
           <table className="w-full">
             <thead><tr><Th>Rule</Th><Th>Result</Th><Th>Detail</Th></tr></thead>
             <tbody>
@@ -77,9 +77,9 @@ export default async function Evidence({ params, searchParams }: { params: Promi
           </table>
         </Card>
         <Card title="Timeline (news → order → fill → exit)">
-          <ol className="space-y-2 text-[14px]">
+          <ol className="space-y-3 text-[14px]">
             {timeline.map((x, i) => (
-              <li key={i} className="flex gap-3"><span className="w-56 shrink-0 text-ink-muted"><When at={x.at as string} /></span><span>{x.what}</span></li>
+              <li key={i} className="flex gap-3"><span className="w-56 shrink-0 text-[13px] text-ink-muted"><When at={x.at as string} /></span><span>{x.what}</span></li>
             ))}
           </ol>
         </Card>

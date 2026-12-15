@@ -108,51 +108,60 @@ export function Tour() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <div className="grid min-h-screen lg:grid-cols-[420px_1fr]">
-      <aside className="flex flex-col border-b border-line bg-surface p-6 lg:border-b-0 lg:border-r">
-        <Link href="/" className="text-[13px] text-ink-muted">⚓ Anchorline pilot · guided tour</Link>
-        <ol className="mt-4 flex gap-1" aria-label="Tour progress">
+    <div className="grid min-h-screen lg:h-screen lg:grid-cols-[440px_1fr]">
+      <aside className="flex flex-col border-b border-line bg-surface p-8 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+        <Link href="/" className="flex items-baseline gap-2">
+          <span className="font-display text-[20px] font-bold">Anchorline</span>
+          <span className="text-[13px] text-ink-muted">guided tour</span>
+        </Link>
+        <ol className="mt-8 flex gap-1" aria-label="Tour progress">
           {STOPS.map((x, k) => (
             <li key={x.n}>
-              <button type="button" onClick={() => setI(k)} aria-label={`Stop ${x.n}: ${x.question}`} aria-current={k === i ? "step" : undefined} className={`h-2 w-8 rounded-sm ${k <= i ? "bg-accent" : "bg-line"}`} />
+              <button type="button" onClick={() => setI(k)} aria-label={`Stop ${x.n}: ${x.question}`} aria-current={k === i ? "step" : undefined} className={`h-1 w-8 rounded-full transition-colors ${k <= i ? "bg-ink" : "bg-line"}`} />
             </li>
           ))}
         </ol>
-        <p className="mt-5 text-[12px] uppercase tracking-wide text-ink-muted">
+        <p className="mt-6 text-[13px] text-ink-muted">
           Stop {s.n} of {STOPS.length} · {s.who}
         </p>
-        <p className="mt-1 text-[15px] italic">“{s.question}”</p>
-        <h1 className="mt-3 text-[24px] font-semibold leading-snug">{s.title}</h1>
-        <div className="mt-3 space-y-3 text-[15px] leading-relaxed">
+        <p className="mt-1 text-[15px] font-medium">“{s.question}”</p>
+        <h1 className="mt-4 text-[30px] leading-[1.1]">{s.title}</h1>
+        <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-ink-muted">
           {s.body.map((p) => (
             <p key={p.slice(0, 24)}>{p}</p>
           ))}
         </div>
-        <h2 className="mt-5 text-[13px] font-semibold uppercase tracking-wide text-ink-muted">Look at</h2>
-        <ul className="mt-1 space-y-1 text-[14px]">
+        <h2 className="mt-6 text-[13px] font-semibold">Look at</h2>
+        <ul className="mt-2 space-y-2 rounded-xl bg-subtle p-4 text-[14px]">
           {s.look.map((l) => (
             <li key={l}>→ {l}</li>
           ))}
         </ul>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-6">
-          <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="rounded-lg border border-line px-3 py-2 text-[14px] disabled:opacity-40">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-8">
+          <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="rounded-[10px] border border-line bg-surface px-3.5 py-2 text-[14px] font-medium disabled:opacity-40">
             ← Back
           </button>
-          <Link href={s.path} className="text-[13px] underline">Open this page on its own</Link>
+          <Link href={s.path} className="link text-[13px] text-ink-muted">Open this page on its own</Link>
           {i < STOPS.length - 1 ? (
-            <button type="button" onClick={() => setI(i + 1)} className="rounded-lg bg-accent px-4 py-2 text-[14px] font-semibold text-[#0F2A44]">
+            <button type="button" onClick={() => setI(i + 1)} className="rounded-[10px] border border-accent bg-accent px-4 py-2 text-[14px] text-on-accent">
               Next →
             </button>
           ) : (
-            <Link href="/demo" className="rounded-lg bg-accent px-4 py-2 text-[14px] font-semibold text-[#0F2A44]">
+            <Link href="/demo" className="rounded-[10px] border border-accent bg-accent px-4 py-2 text-[14px] text-on-accent">
               Replay a demo day →
             </Link>
           )}
         </div>
-        <p className="mt-3 text-[12px] text-ink-muted">These screens show demo data (simulated broker, recorded news). Remove “?demo=1” from any link to see the live paper account.</p>
+        <p className="mt-4 text-[12px] leading-relaxed text-ink-muted">These screens show demo data (simulated broker, recorded news). Remove “?demo=1” from any link to see the live paper account.</p>
       </aside>
-      <section className="relative min-h-[70vh] bg-bg" aria-label={`Live preview of ${s.path}`}>
-        <iframe key={s.path} src={s.path} title={`Live preview: ${s.title}`} className="absolute inset-0 h-full w-full border-0" />
+      <section className="relative min-h-[70vh] bg-subtle p-4 lg:p-8" aria-label={`Live preview of ${s.path}`}>
+        <div className="flex h-full min-h-[70vh] flex-col overflow-hidden rounded-xl bg-surface [box-shadow:var(--shadow-pop)]">
+          <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-line px-3.5" aria-hidden>
+            <span className="h-2.5 w-2.5 rounded-full bg-line-strong" /><span className="h-2.5 w-2.5 rounded-full bg-line-strong" /><span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
+            <span className="mx-auto rounded-md bg-subtle px-3 py-0.5 font-mono text-[11px] text-ink-muted">{s.path}</span>
+          </div>
+          <iframe key={s.path} src={s.path} title={`Live preview: ${s.title}`} className="w-full flex-1 border-0" />
+        </div>
       </section>
     </div>
   );

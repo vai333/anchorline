@@ -15,7 +15,7 @@ export default async function Trades({ searchParams }: { searchParams: Promise<{
   const sorted = [...rows].sort((a, b) => rank(a) - rank(b));
   return (
     <DeskShell o={o} schema={schema} active="Trades">
-      <Card title="Why was each trade made?" action={<span className="text-[13px] text-ink-muted">Open a row for its evidence card</span>}>
+      <Card title="Why was each trade made?" description="Exceptions first. Open a trade for its evidence card." flush={sorted.length > 0}>
         {sorted.length ? (
           <div className="overflow-x-auto">
             <table className="w-full">
@@ -26,8 +26,8 @@ export default async function Trades({ searchParams }: { searchParams: Promise<{
               </thead>
               <tbody>
                 {sorted.map((t) => (
-                  <tr key={t.id}>
-                    <Td><Link className="underline" href={`/desk/trades/${t.id}${q}`}><Mono>{t.id}</Mono></Link></Td>
+                  <tr key={t.id} className="hover:bg-subtle/50">
+                    <Td><Link className="link" href={`/desk/trades/${t.id}${q}`}><Mono>{t.id}</Mono></Link></Td>
                     <Td><Mono>{t.symbol}</Mono></Td>
                     <Td>
                       {t.state.replace("_", " ")}
@@ -39,8 +39,8 @@ export default async function Trades({ searchParams }: { searchParams: Promise<{
                     <Td right>{t.size_pct?.toFixed(1)}%</Td>
                     <Td right><Pct v={t.return_pct} /></Td>
                     <Td right><Pct v={t.spy_return_pct} words={false} /></Td>
-                    <Td className="max-w-[280px]">{t.headline}</Td>
-                    <Td><a href={t.url} target="_blank" rel="noopener noreferrer" className="underline">Open news ↗</a></Td>
+                    <Td className="max-w-[280px] text-ink-muted">{t.headline}</Td>
+                    <Td><a href={t.url} target="_blank" rel="noopener noreferrer" className="link">Open news ↗</a></Td>
                   </tr>
                 ))}
               </tbody>

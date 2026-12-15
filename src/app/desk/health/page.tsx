@@ -14,8 +14,8 @@ export default async function Health({ searchParams }: { searchParams: Promise<{
   const now = Date.now();
   return (
     <DeskShell o={o} schema={schema} active="Costs and health">
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Is anything stuck?" className="lg:col-span-2">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card title="Is anything stuck?" description="An independent GitHub Actions watchdog checks /api/health every 15 minutes and alerts the builder." className="lg:col-span-2" flush={h.heartbeats.length > 0}>
           {h.heartbeats.length ? (
             <table className="w-full">
               <thead><tr><Th>Job</Th><Th>Last run</Th><Th>Last success</Th><Th right>Runs</Th><Th>State</Th></tr></thead>
@@ -37,23 +37,22 @@ export default async function Health({ searchParams }: { searchParams: Promise<{
           ) : (
             <Empty>No job has run yet.</Empty>
           )}
-          <p className="mt-2 text-[12px] text-ink-muted">An independent GitHub Actions watchdog checks /api/health every 15 minutes and alerts the builder.</p>
         </Card>
         <Card title="Kill-criterion counters" action={<Status word={o.mode} />}>
-          <ul className="space-y-1 text-[14px] tnum">
-            <li>Drawdown from start: {o.drawdownPct.toFixed(2)}% (pause −3%, halt −5%)</li>
-            <li>Completed trades: {o.completed} of 20 · open {o.open}</li>
-            <li>Gate rejections: {o.rejected}</li>
-            <li>Model spend today: ${o.costTodayUsd.toFixed(4)} of $5.00</li>
-            <li>Outbound mail pending: {h.outbox?.pending ?? 0}</li>
+          <ul className="-my-2 divide-y divide-line text-[14px] tnum">
+            <li className="py-2">Drawdown from start: {o.drawdownPct.toFixed(2)}% (pause −3%, halt −5%)</li>
+            <li className="py-2">Completed trades: {o.completed} of 20 · open {o.open}</li>
+            <li className="py-2">Gate rejections: {o.rejected}</li>
+            <li className="py-2">Model spend today: ${o.costTodayUsd.toFixed(4)} of $5.00</li>
+            <li className="py-2">Outbound mail pending: {h.outbox?.pending ?? 0}</li>
           </ul>
           <div className="mt-4 border-t border-line pt-4">
             {schema === "public" ? <AdminActions primary="halt" mode={o.mode} openPositions={o.positions.length} openOrders={all.filter((t) => t.state === "SUBMITTED").length} ruleVersion={o.ruleVersion} /> : <p className="text-[13px] text-ink-muted">Admin actions are disabled in demo mode.</p>}
           </div>
         </Card>
       </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card title="What does it cost? (model calls by day and step)">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card title="What does it cost?" description="Model calls by day and step. Infrastructure (Vercel Hobby, Neon free, cron-job.org free, GitHub Actions): $0.00 a day." flush={h.byDay.length > 0}>
           {h.byDay.length ? (
             <table className="w-full">
               <thead><tr><Th>Day (ET)</Th><Th>Step</Th><Th right>Calls</Th><Th right>Failed</Th><Th right>Tokens in/out</Th><Th right>Cost</Th></tr></thead>
@@ -66,13 +65,12 @@ export default async function Health({ searchParams }: { searchParams: Promise<{
           ) : (
             <Empty>No model calls yet.</Empty>
           )}
-          <p className="mt-2 text-[12px] text-ink-muted">Infrastructure (Vercel Hobby, Neon free, cron-job.org free, GitHub Actions): $0.00 a day.</p>
         </Card>
         <Card title="Recent errors and escalations">
           {h.errors.length ? (
-            <ul className="space-y-2 text-[14px]">
+            <ul className="-my-2 divide-y divide-line text-[14px]">
               {h.errors.map((e, i) => (
-                <li key={i}><When at={e.at} /> · <Mono>{e.rule_code}</Mono> · {e.entity} {e.entity_id}: {JSON.stringify(e.after).slice(0, 140)}</li>
+                <li key={i} className="py-2.5"><When at={e.at} /> · <Mono>{e.rule_code}</Mono> · {e.entity} {e.entity_id}: {JSON.stringify(e.after).slice(0, 140)}</li>
               ))}
             </ul>
           ) : (

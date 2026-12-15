@@ -1,9 +1,13 @@
+import { SiteHeader } from "@/components/site-header";
+
 export const metadata = { title: "Privacy · Anchorline pilot" };
 
 export default function Privacy() {
   return (
-    <main className="mx-auto max-w-2xl p-8 leading-relaxed">
-      <h1 className="text-[28px] font-semibold">Privacy policy</h1>
+    <>
+    <SiteHeader />
+    <main className="mx-auto max-w-2xl px-5 pb-20 pt-12 leading-relaxed">
+      <h1 className="text-[40px] leading-tight">Privacy policy</h1>
       <p className="mt-2 text-sm text-ink-muted">Anchorline Capital news-driven paper-trading pilot · last updated 14 Dec 2026</p>
 
       <h2 className="mt-6 text-[20px] font-semibold">What this app is</h2>
@@ -41,5 +45,6 @@ export default function Privacy() {
         builder through the Anchorline committee.
       </p>
     </main>
+    </>
   );
 }

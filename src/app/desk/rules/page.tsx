@@ -13,21 +13,21 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
   const rules = (r.current?.rules ?? {}) as Record<string, unknown>;
   return (
     <DeskShell o={o} schema={schema} active="Rules and inbox">
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card title={`Live rules · version ${r.current?.version}`}>
-          <table className="w-full">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title={`Live rules · version ${r.current?.version}`} flush>
+          <div className="overflow-x-auto"><table className="w-full">
             <tbody>
               {Object.entries(rules).map(([k, v]) => (
-                <tr key={k}><Td className="text-ink-muted">{k.replace(/_/g, " ")}</Td><Td right>{fmt(v)}</Td></tr>
+                <tr key={k}><Td className="whitespace-nowrap text-ink-muted">{k.replace(/_/g, " ")}</Td><Td right>{fmt(v)}</Td></tr>
               ))}
             </tbody>
-          </table>
-          <p className="mt-3 text-[12px] text-ink-muted">Safety envelope, never loosened by email (R24): paper only, no margin, no shorts, single stock 20% or less, cash floor 5% or more, halt line no looser than −10%.</p>
+          </table></div>
+          <p className="px-5 py-4 text-[12px] leading-relaxed text-ink-muted">Safety envelope, never loosened by email (R24): paper only, no margin, no shorts, single stock 20% or less, cash floor 5% or more, halt line no looser than −10%.</p>
         </Card>
-        <Card title="Version history (as diffs)" className="lg:col-span-2">
+        <Card title="Version history (as diffs)">
           <ol className="space-y-3">
             {r.versions.map((v) => (
-              <li key={v.version} className="rounded-lg border border-line p-3 text-[14px]">
+              <li key={v.version} className="rounded-lg border border-line p-4 text-[14px]">
                 <div className="flex flex-wrap justify-between gap-2">
                   <b>Version {v.version}</b>
                   <span className="text-ink-muted">{v.source}{v.source_ref ? ` · ${v.source === "email" ? "email" : v.source_ref}` : ""} · <When at={v.created_at} />{new Date(v.effective_at) > new Date(v.created_at) ? <> · effective <When at={v.effective_at} /></> : null}</span>
@@ -46,7 +46,7 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
           </ol>
         </Card>
       </div>
-      <Card title="Did it follow my email?" className="mt-4">
+      <Card title="Did it follow my email?" description="Each rule email, how it was read, and the reply sent." className="mt-6" flush={r.emails.length > 0}>
         {r.emails.length ? (
           <div className="overflow-x-auto">
             <table className="w-full">

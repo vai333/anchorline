@@ -1,31 +1,39 @@
 import type { ReactNode } from "react";
 import { dual, dualWithDate } from "@/lib/time";
 
-/** Shared presentational pieces (PRD §10 UX principles). Server-safe. */
+/** Shared presentational pieces (PRD §10 UX principles), in a Cal.com-style visual language. Server-safe. */
 
-export function Card({ title, children, className = "", action }: { title?: ReactNode; children: ReactNode; className?: string; action?: ReactNode }) {
+export function Card({ title, description, children, className = "", action, flush = false }: { title?: ReactNode; description?: ReactNode; children: ReactNode; className?: string; action?: ReactNode; flush?: boolean }) {
   return (
-    <section className={`rounded-[10px] border border-line bg-surface p-4 ${className}`}>
+    <section className={`overflow-hidden rounded-xl border border-line bg-surface ${className}`}>
       {(title || action) && (
-        <div className="mb-3 flex items-center justify-between gap-2">
-          {title && <h2 className="text-[16px] font-semibold">{title}</h2>}
+        <div className="flex items-start justify-between gap-3 px-5 pt-5">
+          <div>
+            {title && <h2 className="text-[15px] font-semibold text-ink">{title}</h2>}
+            {description && <p className="mt-0.5 text-[13px] text-ink-muted">{description}</p>}
+          </div>
           {action}
         </div>
       )}
-      {children}
+      <div className={flush ? "mt-4" : "p-5"}>{children}</div>
     </section>
   );
 }
 
 const MODE_ICON: Record<string, string> = { LIVE: "●", PAUSED: "❚❚", EXITS_ONLY: "↘", HALTED: "■", "QUIET DAY": "○", "DEMO DATA": "◆" };
-const MODE_TONE: Record<string, string> = { LIVE: "text-positive", PAUSED: "text-warning", EXITS_ONLY: "text-warning", HALTED: "text-negative" };
+const MODE_TONE: Record<string, string> = {
+  LIVE: "bg-positive/10 text-positive",
+  PAUSED: "bg-warning/10 text-warning",
+  EXITS_ONLY: "bg-warning/10 text-warning",
+  HALTED: "bg-negative/10 text-negative",
+};
 
 /** Status is a word plus an icon, never colour alone (UX principle 4). */
 export function Status({ word, className = "" }: { word: string; className?: string }) {
   const w = word.replace("_", " ");
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-[12px] font-semibold tracking-wide ${MODE_TONE[word] ?? "text-ink"} ${className}`}>
-      <span aria-hidden>{MODE_ICON[word] ?? MODE_ICON[w] ?? "•"}</span>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[12px] font-medium ${MODE_TONE[word] ?? "bg-subtle text-ink"} ${className}`}>
+      <span aria-hidden className="text-[9px]">{MODE_ICON[word] ?? MODE_ICON[w] ?? "•"}</span>
       {w}
     </span>
   );
@@ -77,21 +85,21 @@ export function Meter({ label, value, max, marks, unit = "%", warnAt, invert = f
   const bad = warnAt !== undefined && (invert ? value <= warnAt : value >= warnAt);
   return (
     <div>
-      <div className="mb-1 flex items-baseline justify-between text-[13px]">
+      <div className="mb-2 flex items-baseline justify-between gap-2 text-[13px]">
         <span className="text-ink-muted">{label}</span>
-        <span className={`tnum font-semibold ${bad ? "text-warning" : ""}`}>
+        <span className={`tnum font-medium ${bad ? "text-warning" : "text-ink"}`}>
           {value.toFixed(2)}
           {unit}
           {bad && <span className="ml-1 text-[12px]">near limit</span>}
         </span>
       </div>
-      <div className="relative h-3 rounded-full bg-line" role="meter" aria-label={label} aria-valuenow={Number(value.toFixed(2))} aria-valuemin={0} aria-valuemax={max}>
-        <div className={`h-3 rounded-full ${bad ? "bg-warning" : "bg-accent"}`} style={{ width: `${clamp(value)}%` }} />
+      <div className="relative h-1.5 rounded-full bg-subtle" role="meter" aria-label={label} aria-valuenow={Number(value.toFixed(2))} aria-valuemin={0} aria-valuemax={max}>
+        <div className={`h-1.5 rounded-full ${bad ? "bg-warning" : "bg-ink"}`} style={{ width: `${clamp(value)}%` }} />
         {marks.map((m) => (
-          <div key={m.label} className="absolute top-[-3px] h-[18px] w-[2px] bg-negative" style={{ left: `${clamp(m.at)}%` }} title={m.label} />
+          <div key={m.label} className="absolute top-[-3px] h-3 w-px bg-negative" style={{ left: `${clamp(m.at)}%` }} title={m.label} />
         ))}
       </div>
-      <div className="relative mt-1 h-4 text-[11px] text-ink-muted">
+      <div className="relative mt-1.5 h-4 text-[11px] text-ink-muted">
         {marks.map((m) => (
           <span key={m.label} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${clamp(m.at)}%` }}>
             {m.label}
@@ -104,31 +112,31 @@ export function Meter({ label, value, max, marks, unit = "%", warnAt, invert = f
 
 export function Stat({ label, children, sub }: { label: string; children: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="rounded-[10px] border border-line bg-surface p-4">
-      <div className="text-[12px] uppercase tracking-wide text-ink-muted">{label}</div>
-      <div className="mt-1 text-[28px] font-semibold leading-tight tnum">{children}</div>
-      {sub && <div className="mt-1 text-[13px] text-ink-muted">{sub}</div>}
+    <div className="rounded-xl border border-line bg-surface p-5">
+      <div className="text-[13px] text-ink-muted">{label}</div>
+      <div className="mt-2 text-[26px] font-semibold leading-none tracking-[-0.02em] tnum">{children}</div>
+      {sub && <div className="mt-2 text-[12px] text-ink-muted">{sub}</div>}
     </div>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-[10px] border border-dashed border-line p-4 text-[14px] text-ink-muted">{children}</p>;
+  return <p className="rounded-lg bg-subtle px-5 py-8 text-center text-[14px] leading-relaxed text-ink-muted">{children}</p>;
 }
 
 export function DemoRibbon() {
   return (
-    <div className="sticky top-0 z-50 bg-warning px-4 py-1 text-center text-[12px] font-bold tracking-widest text-[#0F2A44]" role="status">
-      ◆ DEMO DATA · simulated broker, recorded news, fast clock · no real orders
+    <div className="bg-ink px-4 py-2 text-center text-[12px] font-medium text-bg" role="status">
+      <span className="text-warning-bg">◆</span> DEMO DATA <span className="opacity-60">· simulated broker, recorded news, fast clock · no real orders</span>
     </div>
   );
 }
 
 export function Th({ children, right = false }: { children: ReactNode; right?: boolean }) {
-  return <th className={`border-b border-line px-2 py-2 text-[12px] font-semibold uppercase tracking-wide text-ink-muted ${right ? "text-right" : "text-left"}`}>{children}</th>;
+  return <th className={`whitespace-nowrap border-b border-line bg-subtle/60 px-4 py-2.5 text-[12px] font-medium text-ink-muted first:pl-5 last:pr-5 ${right ? "text-right" : "text-left"}`}>{children}</th>;
 }
 export function Td({ children, right = false, className = "" }: { children: ReactNode; right?: boolean; className?: string }) {
-  return <td className={`border-b border-line px-2 py-2 align-top text-[14px] ${right ? "text-right tnum" : ""} ${className}`}>{children}</td>;
+  return <td className={`border-b border-line px-4 py-3 align-top text-[14px] first:pl-5 last:pr-5 [tr:last-child_&]:border-b-0 ${right ? "text-right tnum" : ""} ${className}`}>{children}</td>;
 }
 
 export const reasonLabel = (r: string | null | undefined) => (r ? r.replace(/_/g, " ") : "");

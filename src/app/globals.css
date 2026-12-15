@@ -1,50 +1,104 @@
 @import "tailwindcss";
 
-/* Design tokens, PRD §10 (original "Anchorline" theme) */
+/*
+ * Design tokens: Cal.com-style theme. Values are taken from cal.com's computed
+ * styles: monochrome ink on white, hairline gray borders, near-black primary
+ * buttons with an inset top highlight, Cal Sans bold headings with tight
+ * tracking, and a translucent rounded nav. Token names are unchanged, so every
+ * component picks up the theme without changes to how it works.
+ */
 :root {
-  --bg: #F7F6F2;
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --ink: #0F2A44;
-  --ink-muted: #5B6B7A;
-  --accent: #B08A3E;
-  --positive: #1F7A5A;
-  --negative: #B23A3A;
-  --warning: #A86A00;
-  --line: #E3E1DA;
-  --radius-card: 10px;
+  --subtle: #F3F4F6;          /* Cal "secondary/muted" plate */
+  --ink: #242424;             /* Cal foreground / primary */
+  --ink-muted: #6A6E78;       /* Cal muted-foreground */
+  --accent: #242424;          /* primary actions are ink, as on cal.com */
+  --on-accent: #FFFFFF;
+  --positive: #047857;        /* emerald-700 */
+  --negative: #DC2626;        /* red-600 */
+  --warning: #B45309;         /* amber-700 */
+  --warning-bg: #F59E0B;      /* amber-500, demo ribbon */
+  --line: #E5E7EB;            /* Cal border */
+  --line-strong: #D1D5DB;
+  --nav: rgba(244, 244, 244, 0.72);
+  --radius-card: 12px;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-btn: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-pop: 0 0 0 0.5px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.06), 0 24px 64px -8px rgba(15, 30, 50, 0.32);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0B1622;
-    --surface: #12202F;
-    --ink: #E8EDF2;
-    --ink-muted: #9AA8B5;
-    --accent: #D1AE62;
-    --positive: #4CC79A;
-    --negative: #F07B7B;
-    --warning: #F2B84B;
-    --line: #22344A;
+    --bg: #0F0F0F;
+    --surface: #181818;
+    --subtle: #212121;
+    --ink: #F2F2F2;
+    --ink-muted: #9C9C9C;
+    --accent: #EBEBEB;
+    --on-accent: #343434;
+    --positive: #34D399;
+    --negative: #F87171;
+    --warning: #FBBF24;
+    --warning-bg: #F59E0B;
+    --line: #282828;
+    --line-strong: #3A3A3A;
+    --nav: rgba(23, 23, 23, 0.72);
+    --shadow-card: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.07), 0 28px 72px -8px rgba(0, 0, 0, 0.7);
   }
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-positive: var(--positive);
   --color-negative: var(--negative);
   --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cal), "Cal Sans", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex), "IBM Plex Mono", ui-monospace, monospace;
+  /* Cal.com radii: buttons 10-12px, pills 8px, cards 12-16px */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
 }
 
 html, body { background: var(--bg); color: var(--ink); }
-body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+
+/* Cal Sans for page titles and display text only; everything else is Inter for legibility.
+   Google Fonts' Cal Sans has looser word spacing than cal.com's own build, so tighten it. */
+h1, .font-display { font-family: var(--font-display); font-weight: 700; font-synthesis-weight: none; letter-spacing: -0.02em; word-spacing: -0.14em; color: var(--ink); }
+h2, h3 { color: var(--ink); letter-spacing: -0.005em; }
+
+/* Primary buttons: ink fill with Cal's inset top highlight */
+a.bg-accent, button.bg-accent, a.bg-negative, button.bg-negative {
+  box-shadow: var(--shadow-btn);
+  font-weight: 500;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+a.bg-accent:hover, button.bg-accent:hover:not(:disabled) { opacity: 0.88; }
+/* Secondary buttons: white with gray border */
+button.border-line { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); transition: background-color 120ms ease; }
+button.border-line:hover:not(:disabled) { background: var(--subtle); }
+
+/* Inputs */
+input[type="password"], input[type="text"] { transition: border-color 120ms ease, box-shadow 120ms ease; }
+input[type="password"]:focus, input[type="text"]:focus { outline: none; border-color: var(--line-strong); box-shadow: 0 0 0 2px var(--line); }
 
 .tnum { font-variant-numeric: tabular-nums; }
-a { text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+a { text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.link { text-decoration: none; font-weight: 500; }
+.link:hover { text-decoration: underline; }
+a:hover { text-decoration-color: currentColor; }
+::selection { background: var(--ink); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--ink-muted); outline-offset: 2px; border-radius: 6px; }
 table { border-collapse: collapse; }

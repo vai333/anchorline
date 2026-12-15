@@ -52,13 +52,13 @@ export function AdminActions({ mode, openPositions, openOrders, ruleVersion, pri
     <div>
       <div className="flex flex-wrap gap-2">
         {order.map((a, i) =>
-          btn(a, a === "pause" ? "Pause trading" : a === "resume" ? "Resume" : "Halt and flatten", i === 0 ? (a === "halt" ? "bg-negative text-white" : "bg-accent text-[#0F2A44]") : "border border-line bg-surface"),
+          btn(a, a === "pause" ? "Pause trading" : a === "resume" ? "Resume" : "Halt and flatten", i === 0 ? (a === "halt" ? "bg-negative text-white" : "bg-accent text-on-accent") : "border border-line bg-surface"),
         )}
       </div>
       {msg && <p className={`mt-2 text-[13px] ${msg.ok ? "text-positive" : "text-negative"}`} role="status">{msg.text}</p>}
       {sheet && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-          <div className="w-full max-w-md rounded-[10px] border border-line bg-surface p-5 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 [box-shadow:var(--shadow-pop)]">
             <h3 id="sheet-title" className="text-[20px] font-semibold">
               {sheet === "pause" ? "Pause trading?" : sheet === "resume" ? "Resume trading?" : "Halt and flatten?"}
             </h3>
@@ -66,12 +66,12 @@ export function AdminActions({ mode, openPositions, openOrders, ruleVersion, pri
             <label className="mt-4 block text-[13px] text-ink-muted" htmlFor="passcode">
               Admin passcode
             </label>
-            <input id="passcode" type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} className="mt-1 w-full rounded-lg border border-line bg-bg px-3 py-2 text-[14px]" />
+            <input id="passcode" type="password" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-[14px]" />
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={() => setSheet(null)} className="rounded-lg border border-line px-3 py-2 text-[14px]">
                 Cancel
               </button>
-              <button type="button" disabled={busy || !code} onClick={confirm} className={`rounded-lg px-3 py-2 text-[14px] font-semibold disabled:opacity-50 ${sheet === "halt" ? "bg-negative text-white" : "bg-accent text-[#0F2A44]"}`}>
+              <button type="button" disabled={busy || !code} onClick={confirm} className={`rounded-lg px-3 py-2 text-[14px] font-semibold disabled:opacity-50 ${sheet === "halt" ? "bg-negative text-white" : "bg-accent text-on-accent"}`}>
                 {busy ? "Working…" : "Confirm"}
               </button>
             </div>

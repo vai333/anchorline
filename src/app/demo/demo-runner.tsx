@@ -44,13 +44,13 @@ export function DemoRunner() {
 
   return (
     <div>
-      <button type="button" onClick={start} disabled={running} className="rounded-lg bg-accent px-4 py-2 text-[15px] font-semibold text-[#0F2A44] disabled:opacity-50">
+      <button type="button" onClick={start} disabled={running} className="rounded-xl border border-accent bg-accent px-5 py-2.5 text-[15px] text-on-accent disabled:opacity-50">
         {running ? "Demo day running…" : "Run a demo day"}
       </button>
       {msg && <p className="mt-2 text-[14px]" role="status">{msg}</p>}
       <ol className="mt-5 space-y-3" aria-live="polite">
         {steps.map((s, i) => (
-          <li key={i} className="rounded-[10px] border border-line bg-surface p-3">
+          <li key={i} className="rounded-xl border border-line bg-surface p-4">
             <div className="flex flex-wrap justify-between gap-2 text-[14px]">
               <b>{i + 1}. {s.label}</b>
               <span className="tnum text-ink-muted">{s.at}</span>

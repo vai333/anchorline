@@ -16,12 +16,12 @@ export default async function Signals({ searchParams }: { searchParams: Promise<
   const base = schema === "demo" ? "demo=1&" : "";
   return (
     <DeskShell o={o} schema={schema} active="Signals">
-      <Card title="What did it skip?" action={<span className="text-[13px] text-ink-muted">High-score rejections are pinned to the top</span>}>
-        <div className="mb-3 flex flex-wrap gap-2 text-[13px]" role="group" aria-label="Filter by reason">
-          <Link href={`/desk/signals?${base}`} className={`rounded-full border border-line px-3 py-1 ${!reason ? "bg-ink text-bg" : ""}`}>All</Link>
+      <Card title="What did it skip?" description="High-score rejections are pinned to the top." flush>
+        <div className="mb-4 flex flex-wrap gap-1.5 px-5 text-[13px]" role="group" aria-label="Filter by reason">
+          <Link href={`/desk/signals?${base}`} className={`rounded-lg border px-2.5 py-1 font-medium transition-colors ${!reason ? "border-ink bg-ink text-bg" : "border-line text-ink-muted hover:bg-subtle hover:text-ink"}`}>All</Link>
           {s.counts.map((c) => (
-            <Link key={c.r} href={`/desk/signals?${base}reason=${c.r}`} className={`rounded-full border border-line px-3 py-1 ${reason === c.r ? "bg-ink text-bg" : ""}`}>
-              {reasonLabel(c.r)} <span className="tnum">{c.n}</span>
+            <Link key={c.r} href={`/desk/signals?${base}reason=${c.r}`} className={`rounded-lg border px-2.5 py-1 font-medium transition-colors ${reason === c.r ? "border-ink bg-ink text-bg" : "border-line text-ink-muted hover:bg-subtle hover:text-ink"}`}>
+              {reasonLabel(c.r)} <span className="tnum opacity-60">{c.n}</span>
             </Link>
           ))}
         </div>
@@ -31,10 +31,10 @@ export default async function Signals({ searchParams }: { searchParams: Promise<
               <thead><tr><Th>Seen</Th><Th>Stock</Th><Th>Headline</Th><Th>Event</Th><Th right>Score</Th><Th>Outcome</Th></tr></thead>
               <tbody>
                 {s.rows.map((r) => (
-                  <tr key={r.id} className={r.state === "SKIPPED" && (r.score ?? 0) >= 0.6 ? "bg-bg" : ""}>
+                  <tr key={r.id} className={r.state === "SKIPPED" && (r.score ?? 0) >= 0.6 ? "bg-warning/5" : "hover:bg-subtle/50"}>
                     <Td><When at={r.updated_at} /></Td>
                     <Td><Mono>{(r.symbols ?? []).join(", ")}</Mono></Td>
-                    <Td className="max-w-[420px]"><a href={r.url} target="_blank" rel="noopener noreferrer" className="underline">{r.headline}</a></Td>
+                    <Td className="max-w-[420px]"><a href={r.url} target="_blank" rel="noopener noreferrer" className="link">{r.headline}</a></Td>
                     <Td>{reasonLabel(r.event_type) || "—"}</Td>
                     <Td right>{r.score === null ? "—" : r.score.toFixed(3)}</Td>
                     <Td>{r.state === "SKIPPED" || r.state === "DUPLICATE" ? <span>{r.state === "SKIPPED" && (r.score ?? 0) >= 0.6 ? "⚑ " : ""}skipped: {reasonLabel(r.reason_code)}</span> : r.state.toLowerCase()}</Td>
@@ -44,7 +44,7 @@ export default async function Signals({ searchParams }: { searchParams: Promise<
             </table>
           </div>
         ) : (
-          <Empty>No items {reason ? `with reason "${reasonLabel(reason)}"` : "yet"}.</Empty>
+          <div className="px-5 pb-5"><Empty>No items {reason ? `with reason "${reasonLabel(reason)}"` : "yet"}.</Empty></div>
         )}
       </Card>
     </DeskShell>
