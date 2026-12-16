@@ -1,0 +1,45 @@
+# Scheduler (replaces cron-job.org; Vercel Hobby cron is once-a-day only).
+# Runs every 5 minutes, picks the jobs due for the current UTC time (December = ET + 5h)
+# and POSTs them to /api/jobs/*. Every route checks the market clock itself, is lease-locked
+# and safe to run twice, so a late or doubled GitHub tick does no harm.
+name: scheduler
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduler
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Call due jobs
+        env:
+          BASE: ${{ secrets.APP_BASE_URL }}
+          SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -u
+          [ -z "${BASE:-}" ] || [ -z "${SECRET:-}" ] && { echo "APP_BASE_URL / CRON_SECRET secret missing"; exit 1; }
+          H=$((10#$(date -u +%H))); M=$((10#$(date -u +%M))); D=$(date -u +%u)   # D: 1=Mon..7=Sun
+          jobs="ingest email"                                    # 24/7
+          if [ "$D" -le 5 ]; then
+            [ "$H" -eq 13 ] && [ "$M" -lt 30 ] && jobs="$jobs preopen"       # 08:00 ET read + score
+            [ "$H" -eq 13 ] && [ "$M" -ge 30 ] && jobs="$jobs report"        # 08:30 ET report (retried each tick; deduped)
+            [ "$H" -eq 14 ] && [ "$M" -lt 15 ] && jobs="$jobs report"        # retry until 09:15 ET
+            [ "$H" -ge 14 ] && [ "$H" -le 20 ] && jobs="$jobs cycle monitor" # 09:00-15:55 ET
+            [ "$H" -eq 20 ] && [ "$M" -ge 50 ] && jobs="$jobs time-exits"    # 15:50 ET
+            [ "$H" -eq 21 ] && [ "$M" -ge 5 ] && [ "$M" -lt 40 ] && jobs="$jobs eod"  # 16:05 ET
+          fi
+          echo "UTC $H:$M day $D -> $jobs"
+          for j in $jobs; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 40 -X POST -H "x-cron-secret: $SECRET" "$BASE/api/jobs/$j" || echo 000)
+            echo "$j -> $code"
+          done
