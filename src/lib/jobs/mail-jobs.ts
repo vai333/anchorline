@@ -47,8 +47,8 @@ export async function flushOutbox(ctx: JobCtx, db: Db) {
       }
     }
     if (id) {
-      await db.q(`update @outbox set sent_gmail_id = $2, sent_at = now(), attempts = attempts + 1, last_error = null where id = $1`, [m.id, id]);
-      if (m.kind === "daily_report") await db.q(`update @reports set gmail_id = $2, sent_at = now() where outbox_id = $1`, [m.id, id]);
+      await db.q(`update @outbox set sent_gmail_id = $2, sent_at = $3, attempts = attempts + 1, last_error = null where id = $1`, [m.id, id, ctx.now()]);
+      if (m.kind === "daily_report") await db.q(`update @reports set gmail_id = $2, sent_at = $3 where outbox_id = $1`, [m.id, id, ctx.now()]);
       if (m.kind === "reply") await db.q(`update @emails set reply_gmail_id = $2, replied_at = now() where gmail_id = $1`, [m.ref_id, id]);
       out.sent++;
     } else {
